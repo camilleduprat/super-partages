@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <script>window.Z_SHARE = true;</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Z — directions artistiques</title>
+  <script type="module" crossorigin src="./assets/index-BhL_ROTN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CKKL_h33.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <button id="analyzeBtn" class="analyze" type="button" hidden></button>
+  <button id="groupClose" class="group-close" type="button" aria-label="Fermer le groupe" title="Fermer le groupe (Échap)" hidden><i data-lucide="x"></i></button>
+  <button id="delBtn" class="del" type="button" hidden>Supprimer</button>
+  <div class="pill multibar" id="multiBar" role="toolbar" aria-label="Sélection" hidden>
+    <span id="multiN"></span>
+    <button id="multiDel" class="danger" type="button">Supprimer</button>
+    <button id="multiClear" class="close" type="button" aria-label="Tout désélectionner" title="Tout désélectionner (Échap)">✕</button>
+  </div>
+
+  <header class="bar">
+    <span class="logo" aria-label="Z" role="img"><svg width="30" height="30" aria-hidden="true" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M84.6104 33.0569C86.4752 30.6735 90.2762 32.4854 89.5986 35.4349L89.0615 37.7737C88.0749 42.0691 90.7481 46.353 95.04 47.3548L97.9053 48.0237C101.149 48.7808 100.927 53.4707 97.626 53.9183L91.2529 54.7825C86.7673 55.3908 82.6755 57.6673 79.793 61.1575L73.7041 68.5296C71.9144 70.6967 68.4441 68.8294 69.2666 66.1419C71.1582 59.9613 66.5475 53.7075 60.084 53.6868L47.2637 53.6458C47.2487 53.6458 47.2336 53.6433 47.2188 53.6429H43.668C42.6245 53.6429 41.6457 53.9763 40.7979 54.6429C40.0155 55.1096 39.6894 56.1094 39.9502 56.9759C40.146 57.9089 40.9289 58.5088 41.8418 58.5755H53.7764C55.7329 58.5755 57.6244 59.1085 59.2549 60.1751C62.1895 62.2415 63.6893 65.9077 63.1025 69.5071L62.3203 73.5071C61.6029 77.3067 58.3412 80.0394 54.5586 80.0394H14.6455C13.3413 80.1058 12.1679 79.1729 11.8418 77.9065L11.7764 77.8401V76.7063C11.8413 76.6399 11.8418 76.6401 11.8418 76.5735C12.1027 75.307 13.2113 74.4407 14.5156 74.4407H36.8203C37.8636 74.4406 38.8418 74.1736 39.6895 73.5071C40.472 73.0405 40.7981 72.0407 40.6025 71.1741C40.3417 70.2409 39.624 69.6404 38.7109 69.5071H26.7109C24.7545 69.5737 22.7983 68.974 21.168 67.9075C18.1028 65.7078 16.6679 61.7752 17.5156 58.0423L18.2324 54.5755C18.9499 50.8427 22.1462 48.1099 25.9287 48.0433H48.0664C48.1349 48.0323 48.2047 48.0251 48.2754 48.0237L54.8867 47.8968C66.5224 47.673 77.4391 42.2227 84.6104 33.0569Z" fill="white"/>
+</svg></span>
+    <button class="pill brand" id="projBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Changer de projet"><span id="projName"></span><i class="caret" data-lucide="chevron-down"></i></button>
+    <button class="pill btn" id="pinBtn" type="button" hidden aria-haspopup="dialog" aria-expanded="false">Mes boards</button>
+    <div class="pill actions">
+      <button id="menuBtn" class="ai" type="button" aria-haspopup="dialog" aria-expanded="false" title="Directions et réglages">
+        <i data-lucide="sparkles"></i>
+        <span>Directions</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="popover" id="addPop" role="dialog" aria-label="Ajouter des images" hidden>
+    <form id="importForm" class="field">
+      <input id="importUrl" type="text" placeholder="Lien Pinterest, Cosmos ou image" autocomplete="off" spellcheck="false" aria-label="Lien à importer" />
+      <wa-button type="submit" variant="brand" size="s">Importer</wa-button>
+    </form>
+    <label class="choose">
+      Choisir des images sur le Mac…
+      <input id="fileInput" type="file" accept="image/*" multiple hidden />
+    </label>
+    <p class="note">Tu peux aussi coller un lien ou glisser des images n'importe où sur le canvas.</p>
+    <hr />
+    <div class="pinboard">
+      <p><b>Un board Pinterest en entier</b><br />Colle son lien ci-dessus : Z lit tout le board en arrière-plan. Si Pinterest demande une connexion, connecte-toi une fois ici (Google marche).</p>
+      <wa-button id="pinLogin" size="s" appearance="filled"><i slot="start" data-lucide="log-in"></i>Se connecter à Pinterest</wa-button>
+    </div>
+  </section>
+
+  <section class="popover settings" id="menuPop" role="dialog" aria-label="Directions et réglages" hidden>
+    <section class="sec" aria-labelledby="secDir">
+      <div class="sec-head"><h3 id="secDir">Directions</h3></div>
+      <div id="aiSlot" class="ai-slot"></div>
+      <label class="row">
+        <span class="lbl">Nombre de directions<small>auto = celles de Claude</small></span>
+        <span class="range"><wa-slider id="k" min="0" max="10" value="0" size="s" aria-label="Nombre de directions"></wa-slider><output id="kOut">auto</output></span>
+      </label>
+      <label class="row">
+        <span class="lbl">Directions de Claude<small>Sinon, nuages calculés sur ce Mac</small></span>
+        <wa-switch id="aiUse" size="s"></wa-switch>
+      </label>
+    </section>
+
+    <section class="sec" aria-labelledby="secBrief">
+      <div class="sec-head"><h3 id="secBrief">Brief du projet</h3></div>
+      <textarea id="ctxInput" rows="3" placeholder="Ex. : identité d'un café de quartier à Lyon, cible 25-35 ans, chaleureux mais exigeant…" spellcheck="false" aria-labelledby="secBrief"></textarea>
+      <p class="hint">Claude s'en sert pour analyser les images, former les directions et répondre.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="secCanvas">
+      <div class="sec-head"><h3 id="secCanvas">Canvas</h3></div>
+      <label class="row"><span class="lbl">Liens automatiques<small>Relie les références très proches</small></span><wa-switch id="autoLinks" size="s"></wa-switch></label>
+      <div class="btns">
+        <wa-button id="fit" size="s" appearance="filled"><i slot="start" data-lucide="maximize"></i>Tout voir</wa-button>
+        <wa-button id="regroup" size="s" appearance="filled" title="Oublie les positions placées à la main"><i slot="start" data-lucide="layout-grid"></i>Réorganiser</wa-button>
+      </div>
+    </section>
+
+    <wa-details class="sec adv" id="advanced" appearance="plain" summary="Avancé">
+      <h4>Critères de regroupement</h4>
+      <p class="hint">Ce qui compte pour rapprocher deux références. Le support (logo, packaging, web…) est ignoré.</p>
+      <div id="critSlot"></div>
+      <h4>Moteur Claude</h4>
+      <div id="engineSlot" class="engine"></div>
+    </wa-details>
+
+    <p class="keys">Zoom : pincer ou ⌘ + molette · <kbd>+</kbd> <kbd>−</kbd> · Héros : survol + <kbd>⌥H</kbd> · Tout voir : <kbd>⌥F</kbd></p>
+    <button id="zoomOut" type="button" hidden>−</button>
+    <button id="zoomIn" type="button" hidden>+</button>
+  </section>
+
+  <section class="agent" id="agentMsg" role="status" aria-live="polite" aria-label="Agent du canvas" hidden>
+    <span class="agent-avatar" id="agentAvatar"></span>
+    <div class="agent-body">
+      <p class="agent-ask" id="agentAsk" hidden></p>
+      <p class="agent-state" id="agentState"></p>
+      <p class="agent-text" id="agentText"></p>
+      <div class="agent-acts" id="agentActs" hidden></div>
+    </div>
+    <button id="agentClose" class="close" type="button" aria-label="Fermer la réponse" title="Fermer (Échap)">✕</button>
+  </section>
+  <h1 class="view-title" id="viewTitle" aria-live="polite"></h1>
+  <div class="figx" id="figx" hidden>
+    <button class="figx-main" id="figxMain" type="button">
+      <svg class="figx-logo" viewBox="0 0 38 57" aria-hidden="true"><path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+      <i class="figx-spin" aria-hidden="true"></i>
+      <span class="figx-text"></span>
+      <span class="figx-time"></span>
+    </button>
+    <button class="figx-dest" id="figxDest" type="button" title="Changer le fichier Figma de ce projet"></button>
+    <form class="src-field figx-file" id="figxFile">
+      <svg class="figx-logo" viewBox="0 0 38 57" aria-hidden="true"><path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+      <input type="url" placeholder="Colle le lien du fichier Figma de ce projet" aria-label="Lien du fichier Figma du projet" autocomplete="off" spellcheck="false">
+      <button type="submit">OK</button>
+    </form>
+    <button class="figx-cancel" id="figxCancel" type="button" aria-label="Arrêter l'exploration" title="Arrêter l'exploration"><i data-lucide="x"></i></button>
+  </div>
+  <div class="bottom-fade" id="bottomFade" aria-hidden="true"></div>
+  <div class="zscale" id="zscale" role="slider" aria-label="Zoom" title="Glisser pour zoomer"><div class="ztape" id="ztape"></div><span class="zcaret"></span><output id="zval"></output></div>
+  <div class="dock">
+    <button id="addBtn" class="dock-add" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Ajouter des images" title="Ajouter des images"><i data-lucide="plus"></i></button>
+  <form class="pill search" id="searchForm" role="search">
+    <input id="search" type="text" placeholder="Tap to ask anything" autocomplete="off" spellcheck="false" aria-label="Demande à l'agent" />
+    <div class="meter" aria-hidden="true"><span class="dot"></span><time id="recTime">0:00</time><canvas id="voiceMeter"></canvas></div>
+    <button type="button" class="stop" id="micStop" aria-label="Arrêter sans envoyer" title="Arrêter sans envoyer (Échap)">
+      <i data-lucide="square"></i>
+    </button>
+    <button type="button" class="mic" id="micBtn" aria-label="Maintenir pour parler" title="Maintenir pour parler (ou maintenir Espace)">
+      <i class="ic-send" data-lucide="arrow-up"></i>
+      <i class="ic-mic" data-lucide="mic"></i>
+    </button>
+    <button type="submit" class="send" aria-label="Envoyer" title="Envoyer (Entrée)">
+      <i data-lucide="arrow-up"></i>
+    </button>
+  </form>
+  </div>
+
+  <nav class="supports pill" id="supports" aria-label="Trier par support" hidden></nav>
+
+
+  <div class="gauge" id="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Import" hidden>
+    <div class="g-head"><span class="g-logo" aria-hidden="true"></span><span class="g-label"></span><span class="g-count"></span></div>
+    <div class="g-track"><div class="g-fill"><i class="g-head-dot"></i></div></div>
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+
+  <section class="newproj" id="newProj" role="dialog" aria-label="New project" hidden>
+    <button class="np-close" id="newProjClose" type="button" aria-label="Close" title="Close (Esc)"><i data-lucide="x"></i></button>
+    <div class="np-stage">
+      <p class="np-prompt" id="newProjPrompt" aria-hidden="true"></p>
+      <div class="np-flow" id="npFlow">
+        <span class="np-float-top" aria-hidden="true"></span><span class="np-hole" aria-hidden="true"></span>
+        <div id="newProjInput" class="np-input" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Describe your project" spellcheck="false"></div>
+      </div>
+    </div>
+    <div class="np-hint" id="newProjHint">
+      <span class="np-hint-text"><span id="npT1"></span><span class="np-anchor" id="npHintAnchor"></span></span>
+      <button class="np-mic-inline" id="npMicInline" type="button" aria-label="Speak" title="Speak" tabindex="-1"><i data-lucide="mic"></i></button>
+      <span class="np-hint-text" id="npT2"></span>
+      <button class="np-mic" id="newProjMic" type="button" data-state="mic" aria-label="Speak" title="Click to speak">
+        <span class="np-wave"></span><span class="np-wave"></span><span class="np-wave"></span>
+        <span class="np-disc"></span>
+        <i class="ic ic-mic" data-lucide="mic"></i>
+        <i class="ic ic-stop" data-lucide="square"></i>
+        <i class="ic ic-send" data-lucide="arrow-up"></i>
+        <i class="ic ic-next" data-lucide="arrow-right"></i>
+      </button>
+    </div>
+    <p class="newproj-error" id="newProjError" hidden></p>
+  </section>
+
+  <div class="empty" id="empty" hidden>
+    <h1>Bring in your references</h1>
+    <p class="empty-sub">Paste a board link below, or drop images and folders anywhere on the canvas.</p>
+    <form class="src-field" data-src="pinterest" novalidate>
+      <span class="src-logo pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="11.4" fill="#fff"/><path fill="#E60023" d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg></span>
+      <input type="text" placeholder="Paste a Pinterest board or pin link" aria-label="Pinterest link" autocomplete="off" spellcheck="false" />
+      <button type="submit" class="accent">Import</button>
+    </form>
+    <form class="src-field" data-src="cosmos" novalidate>
+      <span class="src-logo cosmos" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><rect width="24" height="24" rx="6" fill="#f4f3f1"/><g fill="#111"><circle cx="12.00" cy="4.80" r="2.6"/><circle cx="18.24" cy="8.40" r="2.6"/><circle cx="18.24" cy="15.60" r="2.6"/><circle cx="12.00" cy="19.20" r="2.6"/><circle cx="5.76" cy="15.60" r="2.6"/><circle cx="5.76" cy="8.40" r="2.6"/></g></svg></span>
+      <input type="text" placeholder="Paste a Cosmos collection or element link" aria-label="Cosmos link" autocomplete="off" spellcheck="false" />
+      <button type="submit" class="accent">Import</button>
+    </form>
+    <p class="src-error" id="srcError" hidden></p>
+    <button type="button" class="empty-files" id="emptyFiles">Or choose images on your Mac…</button>
+  </div>
+
+  <div class="pill layout-toggle" id="layoutToggle" role="group" aria-label="Disposition du focus" hidden>
+    <button type="button" data-m="line" aria-pressed="true" title="Carrousel (⌥V)" aria-label="Carrousel">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1" y="5.5" width="3.2" height="5" rx="0.8" fill="currentColor" opacity="0.55"/><rect x="5.4" y="4" width="5.2" height="8" rx="1" fill="currentColor"/><rect x="11.8" y="5.5" width="3.2" height="5" rx="0.8" fill="currentColor" opacity="0.55"/></svg>
+    </button>
+    <button type="button" data-m="ring" aria-pressed="false" title="Constellation (⌥V)" aria-label="Constellation">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5.8" y="5.8" width="4.4" height="4.4" rx="0.9" fill="currentColor"/><g fill="currentColor" opacity="0.55"><circle cx="8" cy="1.9" r="1.3"/><circle cx="8" cy="14.1" r="1.3"/><circle cx="1.9" cy="8" r="1.3"/><circle cx="14.1" cy="8" r="1.3"/><circle cx="3.7" cy="3.7" r="1.1"/><circle cx="12.3" cy="3.7" r="1.1"/><circle cx="3.7" cy="12.3" r="1.1"/><circle cx="12.3" cy="12.3" r="1.1"/></g></svg>
+    </button>
+  </div>
+  <p class="focus-card" id="focusCard" hidden></p>
+  <div class="panel-back" id="panelBack" hidden></div>
+  <aside class="panel" id="panel" hidden></aside>
+  <aside class="margin" id="margin" aria-label="Références en marge" hidden>
+    <button class="margin-tab" id="marginTab" type="button" aria-expanded="false" title="Références en marge"><span id="marginN"></span><span class="margin-name">En marge</span></button>
+    <div class="margin-body">
+      <header><b>En marge</b><span id="marginN2"></span><button id="marginClose" class="close" type="button" aria-label="Replier">✕</button></header>
+      <p class="hint">Références qui ne portent clairement aucune direction. Clique pour les regarder de près.</p>
+      <div class="margin-grid" id="marginGrid"></div>
+    </div>
+  </aside>
+  <section class="popover" id="pinPop" role="dialog" aria-label="Boards Pinterest" hidden></section>
+  <section class="popover" id="projPop" role="dialog" aria-label="Projets" hidden></section>
+  <div class="dropzone" id="dropzone" hidden>Dépose pour ajouter au canvas</div>
+
+</body>
+</html>
